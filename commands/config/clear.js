@@ -1,4 +1,4 @@
-import { getStore, requireAdmin, formatValue } from '../../util/config-store.js';
+import { getStore, requireAdmin, announceConfigChange, formatValue } from '../../util/config-store.js';
 
 export default async (interaction) => {
 	await interaction.deferReply({ephemeral: true});
@@ -25,10 +25,12 @@ export default async (interaction) => {
 
 	console.log(interaction.user.tag, 'cleared', slug + '.' + key);
 
+	const note = await announceConfigChange(slug);
+
 	await interaction.editReply({
 		embeds: [{
 			title: slug + ' · ' + key,
-			description: 'Cleared. It was:\n' + formatValue(before, 3500),
+			description: 'Cleared. It was:\n' + formatValue(before, 3500) + (note ? '\n\n' + note : ''),
 			color: 0xed4245,
 		}],
 	});

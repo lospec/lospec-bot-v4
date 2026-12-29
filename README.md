@@ -101,6 +101,35 @@ by the next run instead, and reported when it comes back up.
 permission. It relies on something outside the bot bringing the process back:
 pm2, systemd, docker, whatever is running it.
 
+# Popular posts
+
+Any post that gets more than a set number of one reaction is forwarded to a
+thread. Both values live in the `forward-data` store, and nothing is forwarded
+until both are set:
+
+```
+/config set store:forward-data key:moreThanReactions value:<number>
+/config set store:forward-data key:threadId value:<the thread's id or link>
+```
+
+`moreThanReactions` is the number to go *above*: with `5`, a post is forwarded
+when it gets its 6th of the same reaction. The bot's own reactions count, the
+same as in the number discord shows. Each post is only forwarded once, and
+changes to either value apply immediately.
+
+The first time both are set, the last 100 posts that already have enough
+reactions are found and forwarded, oldest first. Discord's search does not
+return reactions, so this reads back through the history of every channel and
+public thread until it has 100, which can take a while on a large server. If the
+bot restarts before it is done it starts over, without repeating any posts.
+Changing the thread later does not do this again; to make it, use
+`/config clear store:forward-data key:backfilledAt`.
+
+Posts are only taken from channels that everybody who can see the thread can see
+too, so nothing from staff channels, private threads or, unless the thread is in
+one itself, age restricted channels ends up there. The bot needs to be able to
+read a channel's message history, and to send messages in the thread.
+
 # Auctions
 
 Anything the bot can hold and hand over can be auctioned. An auction is posted

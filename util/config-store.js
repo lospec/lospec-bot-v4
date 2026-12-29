@@ -16,6 +16,20 @@ export function getStore (slug) {
 }
 
 
+// A module can act on its settings being changed from discord. What the listener
+// returns is shown to whoever changed them.
+const changeListeners = {};
+
+export function onConfigChange (slug, listener) {
+	changeListeners[slug] = listener;
+}
+
+export async function announceConfigChange (slug) {
+	try {return await changeListeners[slug]?.();}
+	catch (err) {console.error('Could not act on a change to', slug, err);}
+}
+
+
 // Slash command permissions can be overridden per server, so being in the
 // admin-only command list is not enough on its own.
 export function requireAdmin (interaction) {

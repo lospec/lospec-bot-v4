@@ -1,4 +1,4 @@
-import { getStore, requireAdmin, parseValue, describeType, formatValue } from '../../util/config-store.js';
+import { getStore, requireAdmin, announceConfigChange, parseValue, describeType, formatValue } from '../../util/config-store.js';
 
 export default async (interaction) => {
 	await interaction.deferReply({ephemeral: true});
@@ -32,6 +32,8 @@ export default async (interaction) => {
 
 	console.log(interaction.user.tag, 'set', slug + '.' + key, 'to', value);
 
+	const note = await announceConfigChange(slug);
+
 	await interaction.editReply({
 		embeds: [{
 			title: slug + ' · ' + key,
@@ -39,6 +41,7 @@ export default async (interaction) => {
 			fields: [
 				{name: 'Was', value: formatValue(before, 400)},
 				{name: 'Now', value: formatValue(value, 400) + '  *(' + describeType(value) + ')*'},
+				...(note ? [{name: 'Effect', value: note}] : []),
 			],
 			footer: {text: 'Saved. Most values are read as they are used, so this is already live.'},
 		}],
